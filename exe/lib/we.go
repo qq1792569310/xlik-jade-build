@@ -1,23 +1,22 @@
 package cmd
 
 import (
-	"github.com/duke-git/lancet/v2/fileutil"
-	"github.com/pterm/pterm"
+	"errors"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/duke-git/lancet/v2/fileutil"
+	"github.com/pterm/pterm"
 )
 
 func (app *App) WE() {
+	path := app.WePath()
 	if len(app.Args) <= 2 {
-		cmd := exec.Command(app.Path.WE + "/WE.exe")
-		_, err := cmd.Output()
-		if err != nil {
-			Panic(err)
-		}
+		openEditor(path)
 		pterm.Info.Println("WE正在打开")
 		return
 	}
@@ -110,10 +109,45 @@ func (app *App) WE() {
 		Panic(err)
 	}
 	CopyFile("embeds/lni/x.we", buoyFire)
-	cmd = exec.Command(app.Path.WE+"/WE.exe", "-loadfile", w3xFire)
-	_, err = cmd.Output()
-	if err != nil {
+	openEditor(path, "-loadfile", w3xFire)
+	pterm.Info.Println("WE正在配图并打开")
+}
+
+func openEditor(path string, args ...string) {
+	_, err := exec.Command(path, args...).Output()
+	var exitErr *exec.ExitError
+	// 兼容 KKWE 启动器的非零退出码，无法创建进程时仍报告错误。
+	if err != nil && (filepath.Base(path) != "KKWE.exe" || !errors.As(err, &exitErr)) {
 		Panic(err)
 	}
-	pterm.Info.Println("WE正在配图并打开")
+}
+
+func (app *App) WePath() string {
+	path := app.Path.WE
+	switch {
+	case fileutil.IsExist(app.Path.WE + "/WE.exe"):
+		path = app.Path.WE + "/WE.exe"
+	case fileutil.IsExist(app.Path.WE + "/YDWE.exe"):
+		path = app.Path.WE + "/YDWE.exe"
+	case fileutil.IsExist(app.Path.WE + "/KKWE.exe"):
+		path = app.Path.WE + "/KKWE.exe"
+	default:
+		Panic("WE工具路径错误，未找到可执行文件")
+	}
+	return path
+}
+
+func (app *App) WeConfigPath() string {
+	path := app.Path.WE
+	switch {
+	case fileutil.IsExist(app.Path.WE + "/bin/WEConfig.exe"):
+		path = app.Path.WE + "/bin/WEConfig.exe"
+	case fileutil.IsExist(app.Path.WE + "/bin/YDWEConfig.exe"):
+		path = app.Path.WE + "/bin/YDWEConfig.exe"
+	case fileutil.IsExist(app.Path.WE + "/bin/KKWEConfig.exe"):
+		path = app.Path.WE + "/bin/KKWEConfig.exe"
+	default:
+		Panic("WEConfig工具路径错误，未找到可执行文件")
+	}
+	return path
 }

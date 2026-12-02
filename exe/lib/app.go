@@ -2,12 +2,13 @@ package cmd
 
 import (
 	"embed"
-	"github.com/duke-git/lancet/v2/fileutil"
-	"github.com/pterm/pterm"
-	"gopkg.in/yaml.v3"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/duke-git/lancet/v2/fileutil"
+	"github.com/pterm/pterm"
+	"gopkg.in/yaml.v3"
 )
 
 //go:embed embeds
@@ -39,14 +40,11 @@ func NewApp() *App {
 }
 
 func (app *App) absPath(path string) string {
-	p1 := strings.Replace(path, "\\", "/", -1)
-	p2, _ := filepath.Abs(path)
-	p2 = strings.Replace(p2, "\\", "/", -1)
-	if p1 != p2 {
-		p2, _ = filepath.Abs(app.Pwd + "/" + path)
-		p2 = strings.Replace(p2, "\\", "/", -1)
+	// 配置中的相对路径以框架工作目录为准。
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(app.Pwd, path)
 	}
-	return p2
+	return filepath.ToSlash(filepath.Clean(path))
 }
 
 func (app *App) Init() {
@@ -111,7 +109,7 @@ func (app *App) Init() {
 			pterm.Info.Println("可前往 https://github.com/x-lik-vendor 获取工具支持")
 			os.Exit(0)
 		}
-		if !fileutil.IsExist(app.Path.WE + "/bin/WEConfig.exe") {
+		if !fileutil.IsExist(app.Path.WE+"/bin/WEConfig.exe") && !fileutil.IsExist(app.Path.WE+"/bin/YDWEConfig.exe") && !fileutil.IsExist(app.Path.WE+"/bin/KKWEConfig.exe") {
 			pterm.Error.Println("<env.yaml>当前配置" + envTxt("we") + "无效:'" + y.We + "'")
 			pterm.Info.Println("可前往 https://github.com/x-lik-vendor 获取工具支持")
 			os.Exit(0)

@@ -296,11 +296,7 @@ func (app *App) ModelMap(class string, filter string, page int) {
 		pterm.Success.Println(batch + "模型图已生成(" + time.Since(t2).String() + ")")
 	}
 	// 打开模型图
-	cmd := exec.Command(app.Path.WE+"/WE.exe", "-loadfile", w3xFire)
-	_, err := cmd.Output()
-	if err != nil {
-		Panic(err)
-	}
+	openEditor(app.WePath(), "-loadfile", w3xFire)
 	if w3xHas {
 		pterm.Info.Println(batch + "模型图(缓存)正在打开：" + w3xFire)
 	} else {

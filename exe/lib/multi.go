@@ -9,8 +9,9 @@ import (
 )
 
 func (app *App) runMulti(max int, cur int) {
+	path := app.WeConfigPath()
 	for i := cur; i <= max; i++ {
-		cmd := exec.Command(app.Path.WE+"/bin/WEConfig.exe", "-launchwar3")
+		cmd := exec.Command(path, "-launchwar3")
 		_, _ = cmd.Output()
 		pterm.Debug.Println("第" + strconv.Itoa(i) + "个魔兽尝试启动中")
 	}

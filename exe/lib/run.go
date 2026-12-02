@@ -9,7 +9,7 @@ import (
 )
 
 func (app *App) runTest(w3xFire string, times int) {
-	cmd := exec.Command(app.Path.WE+"/bin/WEConfig.exe", "-launchwar3", "-loadfile", w3xFire)
+	cmd := exec.Command(app.WeConfigPath(), "-launchwar3", "-loadfile", w3xFire)
 	_, _ = cmd.Output()
 	pterm.Info.Println("尝试启动中")
 	time.Sleep(time.Second)
